@@ -17,19 +17,35 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 .ruler{width:10mm;height:2mm;margin-top:1mm;background:repeating-linear-gradient(90deg,#000 0,#000 0.15mm,transparent 0.15mm,transparent 1mm);border-bottom:0.15mm solid #000}
 .l{font-size:3.2mm;margin-top:3mm;text-align:center}
 .box{display:flex;flex-direction:column;align-items:center;justify-content:center;height:16mm}
-.note{margin-top:10mm;font-size:3mm}
 .screen{font-size:3mm;color:#555}
 @media print{.screen{display:none}}
 </style></head><body>
 <script data-bean-store>(function(){if(typeof location!=='undefined'&&location&&location.protocol==='about:'&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;e.preventDefault();try{location.hash=a.getAttribute('href')}catch(x){}},true)}if(typeof window==='undefined')return;try{window.localStorage.getItem('x');return}catch(e){}var d=Object.assign({},window.__BEAN_SAVED||{});function post(){try{parent.postMessage({type:'bean-store',data:d},'*')}catch(e){}}var ls={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v);post()},removeItem:function(k){delete d[k];post()},clear:function(){d={};post()},key:function(i){return Object.keys(d)[i]||null}};Object.defineProperty(ls,'length',{get:function(){return Object.keys(d).length}});try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true})}catch(e){}})();</script>
-<h1>Pin hole outlines, true size</h1>
-<p>Print at 100% (no fit to page). Measure the square first: it should be 10mm each side. Outlines sit inside the stated size.</p>
-<p class="screen">On screen these are not to scale. Judge the printout only.</p>
+<h1>Pin hole outlines</h1>
+<p>Print at 100%, no fit to page.</p>
+<p class="screen">Not to scale on screen.</p>
 <div class="row">
 <div class="item"><div class="box"><div class="c" style="width:5.5mm;height:5.5mm"></div></div><div class="l">5.5mm<br>outer sleeve</div></div>
 <div class="item"><div class="box"><div class="c" style="width:2.1mm;height:2.1mm"></div></div><div class="l">2.1mm<br>centre pin hole</div></div>
 <div class="item"><div class="box"><div class="c" style="width:2.5mm;height:2.5mm"></div></div><div class="l">2.5mm<br>centre pin hole</div></div>
-<div class="item"><div class="box"><div class="sq"></div><div class="ruler"></div></div><div class="l">10mm check square<br>(ticks every 1mm)</div></div>
+<div class="item"><div class="box"><div class="sq"></div><div class="ruler"></div></div><div class="l">10mm square<br>(ticks every 1mm)</div></div>
 </div>
-<div class="note">If the square measures 10mm with a ruler, the circles are true.</div>
+<script>
+(function(){
+  var result={ok:false,twinCaught:false};
+  try{
+    var mk=function(tol){return function(el,mm){
+      var r=el.getBoundingClientRect().width;
+      return Math.abs(r-mm*96/25.4)<=tol;};};
+    var real=mk(0.5), broken=mk(1e9);
+    var els=document.querySelectorAll('.c,.sq');
+    var want=[5.5,2.1,2.5,10];
+    var all=els.length===want.length;
+    for(var i=0;i<els.length;i++){ if(!real(els[i],want[i])) all=false; }
+    result.ok=all;
+    result.twinCaught=!real(els[0],9)&&broken(els[0],9);
+  }catch(e){result.error=String(e);}
+  window.__pinCheck=result;
+})();
+</script>
 </body></html>
