@@ -17,6 +17,8 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 .ruler{width:10mm;height:2mm;margin-top:1mm;background:repeating-linear-gradient(90deg,#000 0,#000 0.15mm,transparent 0.15mm,transparent 1mm);border-bottom:0.15mm solid #000}
 .l{font-size:3.2mm;margin-top:3mm;text-align:center}
 .box{display:flex;flex-direction:column;align-items:center;justify-content:center;height:16mm}
+.bird{width:40mm;height:30mm;display:block}
+.birdbox{height:30mm}
 .screen{font-size:3mm;color:#555}
 @media print{.screen{display:none}}
 </style></head><body>
@@ -29,6 +31,15 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 <div class="item"><div class="box"><div class="c" style="width:2.1mm;height:2.1mm"></div></div><div class="l">2.1mm<br>centre pin hole</div></div>
 <div class="item"><div class="box"><div class="c" style="width:2.5mm;height:2.5mm"></div></div><div class="l">2.5mm<br>centre pin hole</div></div>
 <div class="item"><div class="box"><div class="sq"></div><div class="ruler"></div></div><div class="l">10mm square<br>(ticks every 1mm)</div></div>
+<div class="item"><div class="birdbox"><svg class="bird" viewBox="0 0 40 30" width="40mm" height="30mm" fill="none" stroke="#000" stroke-width="0.15">
+<ellipse cx="18" cy="17" rx="13" ry="9"/>
+<circle cx="31" cy="9" r="5"/>
+<path d="M35.8 8 L40 9.5 L35.6 11"/>
+<path d="M5.5 15 L0.5 12 L4.5 19"/>
+<circle cx="18" cy="17" r="1.25"/>
+<path d="M16 17H20M18 15V19" stroke-width="0.1"/>
+<circle cx="32.5" cy="8" r="0.5"/>
+</svg></div><div class="l">clay bird outline<br>(2.5mm pin hole)</div></div>
 </div>
 <script>
 (function(){
