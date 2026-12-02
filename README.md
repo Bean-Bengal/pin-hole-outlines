@@ -1,10 +1,11 @@
 # Pin Hole Outlines
 
-Added a small clay bird outline (body, head, beak, 2.5mm pin hole) to the print sheet, drawn in mm so it prints at true size. Left the rhythm lane tool for its own page.
+Added on-screen controls (not printed): outline thickness buttons, a show/hide toggle for each shape, and a count of shapes. Print stays at true size. Did not touch Late Feet.
 
 **Open it:** https://bean-bengal.github.io/pin-hole-outlines/
 
 ## Versions
+- **v5** Added on-screen controls (not printed): outline thickness buttons, a show/hide toggle for each shape, and a count of shapes. Print stays at true size. Did not t (broke when run: the page has no real interactive controls or loop; build an ; fixed)
 - **v4** Added a small clay bird outline (body, head, beak, 2.5mm pin hole) to the print sheet, drawn in mm so it prints at true size. Left the rhythm lane tool for its 
 - **v3** Removed the instruction line about measuring the square and being 10mm, and the "outlines sit inside" line; the page now shows only the title, a short print ins (broke when run: it prints its own check results on the page (the lines sayin; fixed)
 - **v2** Took the visible wording that read like check output off the page (the "circles are true" note, "check square" label, "true size" title); the checks still run s (broke: it prints its own check results on the page (the lines saying a check is ok, or )
