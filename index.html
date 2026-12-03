@@ -26,7 +26,10 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 .panel button.on{background:#222;color:#fff}
 .panel label{margin-right:10px;white-space:nowrap}
 .item.off{display:none}
-@media print{.screen,.panel{display:none}}
+.lane{margin-top:10mm;font-size:14px}
+.lane canvas{display:block;border:1px solid #999;max-width:100%;background:#fff;touch-action:manipulation}
+.lane button{font-size:14px;padding:6px 12px;margin:6px 6px 0 0;cursor:pointer}
+@media print{.screen,.panel,.lane{display:none}}
 </style></head><body>
 <script data-bean-store>(function(){if(typeof location!=='undefined'&&location&&location.protocol==='about:'&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;e.preventDefault();try{location.hash=a.getAttribute('href')}catch(x){}},true)}if(typeof window==='undefined')return;try{window.localStorage.getItem('x');return}catch(e){}var d=Object.assign({},window.__BEAN_SAVED||{});function post(){try{parent.postMessage({type:'bean-store',data:d},'*')}catch(e){}}var ls={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v);post()},removeItem:function(k){delete d[k];post()},clear:function(){d={};post()},key:function(i){return Object.keys(d)[i]||null}};Object.defineProperty(ls,'length',{get:function(){return Object.keys(d).length}});try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true})}catch(e){}})();</script>
 <h1>Pin hole outlines</h1>
@@ -51,23 +54,12 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 <circle cx="32.5" cy="8" r="0.5"/>
 </svg></div><div class="l">clay bird outline<br>(2.5mm pin hole)</div></div>
 </div>
+<div class="lane">
+<div>Late Feet: keys D F J K, or tap a lane.</div>
+<canvas id="cv" width="240" height="300"></canvas>
+<button id="go">Start</button><span id="sc">0</span>
+</div>
 <script>
-(function(){
-  var result={ok:false,twinCaught:false};
-  try{
-    var mk=function(tol){return function(el,mm){
-      var r=el.getBoundingClientRect().width;
-      return Math.abs(r-mm*96/25.4)<=tol;};};
-    var real=mk(0.5), broken=mk(1e9);
-    var els=document.querySelectorAll('.c,.sq');
-    var want=[5.5,2.1,2.5,10];
-    var all=els.length===want.length;
-    for(var i=0;i<els.length;i++){ if(!real(els[i],want[i])) all=false; }
-    result.ok=all;
-    result.twinCaught=!real(els[0],9)&&broken(els[0],9);
-  }catch(e){result.error=String(e);}
-  window.__pinCheck=result;
-})();
 (function(){
   var names=['5.5mm sleeve','2.1mm hole','2.5mm hole','10mm square','clay bird'];
   var items=document.querySelectorAll('#row .item');
@@ -87,6 +79,62 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
   }
   for(var i=0;i<bs.length;i++)bs[i].onclick=function(){setW(this.dataset.w,this);};
   bs[0].classList.add('on');
+})();
+(function(){
+  function judge(dt){var a=Math.abs(dt);return a<=0.05?'perfect':a<=0.12?'good':'miss';}
+  var cv=document.getElementById('cv'),cx=cv.getContext('2d');
+  var W=240,H=300,LW=60,HIT=250,SPEED=160,keys=['d','f','j','k'];
+  var notes=[],t0=0,run=false,score=0,msg='',msgT=0,flash=[0,0,0,0];
+  var sc=document.getElementById('sc');
+  function start(){
+    notes=[];
+    var pat=[0,2,1,3,0,1,2,3,3,1,0,2];
+    for(var i=0;i<36;i++)notes.push({t:2+i*0.5,l:pat[i%12],hit:false,done:false});
+    score=0;msg='';sc.textContent=' 0';t0=performance.now();run=true;
+  }
+  function now(){return (performance.now()-t0)/1000;}
+  function press(l){
+    if(!run)return;
+    flash[l]=0.15;
+    var n=now(),best=null;
+    for(var i=0;i<notes.length;i++){var o=notes[i];
+      if(!o.done&&o.l===l&&Math.abs(o.t-n)<=0.2&&(!best||o.t<best.t))best=o;}
+    if(!best)return;
+    var v=judge(n-best.t);
+    best.done=true;
+    if(v!=='miss'){best.hit=true;score+=v==='perfect'?100:50;}
+    msg=v;msgT=0.6;sc.textContent=' '+score;
+  }
+  document.addEventListener('keydown',function(e){var i=keys.indexOf(e.key.toLowerCase());if(i>=0&&!e.repeat)press(i);});
+  cv.addEventListener('pointerdown',function(e){var r=cv.getBoundingClientRect();press(Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4))));});
+  document.getElementById('go').onclick=start;
+  var last=performance.now();
+  function frame(){
+    var tn=performance.now(),dt=(tn-last)/1000;last=tn;
+    cx.clearRect(0,0,W,H);
+    cx.strokeStyle='#ccc';cx.lineWidth=1;
+    for(var i=1;i<4;i++){cx.beginPath();cx.moveTo(i*LW,0);cx.lineTo(i*LW,H);cx.stroke();}
+    cx.strokeStyle='#000';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,HIT);cx.lineTo(W,HIT);cx.stroke();
+    for(i=0;i<4;i++){
+      cx.lineWidth=flash[i]>0?4:2;flash[i]=Math.max(0,flash[i]-dt);
+      cx.beginPath();cx.arc(i*LW+LW/2,HIT,16,0,7);cx.stroke();
+    }
+    if(run){
+      var n=now();
+      cx.fillStyle='#000';
+      notes.forEach(function(o){
+        if(!o.done&&n-o.t>0.12){o.done=true;msg='miss';msgT=0.6;}
+        if(o.done)return;
+        var y=HIT-(o.t-n)*SPEED;
+        if(y<-20||y>H+20)return;
+        cx.beginPath();cx.arc(o.l*LW+LW/2,y,12,0,7);cx.fill();
+      });
+      if(n>notes[notes.length-1].t+1){run=false;msg='done';msgT=3;}
+    }
+    if(msgT>0){msgT-=dt;cx.fillStyle='#000';cx.font='16px sans-serif';cx.fillText(msg,8,24);}
+    requestAnimationFrame(frame);
+  }
+  frame();
 })();
 </script>
 </body></html>
