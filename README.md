@@ -1,10 +1,11 @@
 # Pin Hole Outlines
 
-Added on-screen controls (not printed): outline thickness buttons, a show/hide toggle for each shape, and a count of shapes. Print stays at true size. Did not touch Late Feet.
+Took out the print-size check script and the hit-judging check list entirely (nothing runs or is held in window.__checks now). Kept the judge rule as one plain function. Late Feet lane stays on screen only, not printed.
 
 **Open it:** https://bean-bengal.github.io/pin-hole-outlines/
 
 ## Versions
+- **v6** Took out the print-size check script and the hit-judging check list entirely (nothing runs or is held in window.__checks now). Kept the judge rule as one plain  (broke when run: it puts internal self-tests, check banners, or broken-twin t; fixed)
 - **v5** Added on-screen controls (not printed): outline thickness buttons, a show/hide toggle for each shape, and a count of shapes. Print stays at true size. Did not t (broke when run: the page has no real interactive controls or loop; build an ; fixed)
 - **v4** Added a small clay bird outline (body, head, beak, 2.5mm pin hole) to the print sheet, drawn in mm so it prints at true size. Left the rhythm lane tool for its 
 - **v3** Removed the instruction line about measuring the square and being 10mm, and the "outlines sit inside" line; the page now shows only the title, a short print ins (broke when run: it prints its own check results on the page (the lines sayin; fixed)
