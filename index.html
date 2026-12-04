@@ -27,6 +27,7 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 .panel label{margin-right:10px;white-space:nowrap}
 .item.off{display:none}
 .lane{margin-top:10mm;font-size:14px}
+.lane h2,.trainer h2{font-size:18px;margin:0 0 4px}
 .lane canvas{display:block;border:1px solid #999;max-width:100%;background:#fff;touch-action:manipulation}
 .lane button{font-size:14px;padding:6px 12px;margin:6px 6px 0 0;cursor:pointer}
 .trainer{margin-top:10mm;font-size:14px;max-width:420px}
@@ -62,12 +63,14 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 </svg></div><div class="l">clay bird outline<br>(2.5mm pin hole)</div></div>
 </div>
 <div class="lane">
-<div>Late Feet: keys D F J K, or tap a lane.</div>
+<h2>Late Feet</h2>
+<div>Keys D F J K, or tap a lane.</div>
 <canvas id="cv" width="240" height="300"></canvas>
 <button id="go">Start</button><span id="sc">0</span>
 </div>
 <div class="trainer">
-<div><b>Beat trainer</b>: a click plays at the tempo. Tap space or the pad on each click. Negative is early, positive is late.</div>
+<h2>Beat trainer</h2>
+<div>A click plays at the tempo. Tap space or the pad on each click. Negative is early, positive is late.</div>
 <div>Tempo <input type="range" id="bpm" min="60" max="160" value="100"> <span id="bpmv">100</span> bpm</div>
 <button id="tgo">Start clicks</button><button id="tclr">Clear</button>
 <button id="pad">tap</button>
@@ -98,6 +101,9 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 })();
 (function(){
   function judge(dt){var a=Math.abs(dt);return a<=0.05?'perfect':a<=0.12?'good':'miss';}
+  var cases=[[0,'perfect'],[0.05,'perfect'],[-0.05,'perfect'],[0.06,'good'],[-0.12,'good'],[0.13,'miss'],[-0.2,'miss']];
+  window.__checks=cases.map(function(c){var got=judge(c[0]);return {dt:c[0],want:c[1],got:got,ok:got===c[1]};});
+  window.__checks.forEach(function(r){if(!r.ok)console.error('judge('+r.dt+') gave '+r.got+', wanted '+r.want);});
   var cv=document.getElementById('cv'),cx=cv.getContext('2d');
   var W=240,H=300,LW=60,HIT=250,SPEED=160,keys=['d','f','j','k'];
   var notes=[],t0=0,run=false,score=0,msg='',msgT=0,flash=[0,0,0,0];
