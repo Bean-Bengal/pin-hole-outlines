@@ -29,7 +29,14 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 .lane{margin-top:10mm;font-size:14px}
 .lane canvas{display:block;border:1px solid #999;max-width:100%;background:#fff;touch-action:manipulation}
 .lane button{font-size:14px;padding:6px 12px;margin:6px 6px 0 0;cursor:pointer}
-@media print{.screen,.panel,.lane{display:none}}
+.trainer{margin-top:10mm;font-size:14px;max-width:420px}
+.trainer button{font-size:14px;padding:6px 12px;margin:6px 6px 0 0;cursor:pointer}
+#pad{display:block;width:100%;height:70px;margin-top:8px;font-size:18px;touch-action:manipulation}
+#strip{position:relative;height:34px;border:1px solid #999;margin-top:8px}
+#strip i{position:absolute;top:0;bottom:0;width:2px;background:#000}
+#strip b{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#c00}
+#log{margin-top:8px;max-height:180px;overflow:auto;line-height:1.5}
+@media print{.screen,.panel,.lane,.trainer{display:none}}
 </style></head><body>
 <script data-bean-store>(function(){if(typeof location!=='undefined'&&location&&location.protocol==='about:'&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;e.preventDefault();try{location.hash=a.getAttribute('href')}catch(x){}},true)}if(typeof window==='undefined')return;try{window.localStorage.getItem('x');return}catch(e){}var d=Object.assign({},window.__BEAN_SAVED||{});function post(){try{parent.postMessage({type:'bean-store',data:d},'*')}catch(e){}}var ls={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v);post()},removeItem:function(k){delete d[k];post()},clear:function(){d={};post()},key:function(i){return Object.keys(d)[i]||null}};Object.defineProperty(ls,'length',{get:function(){return Object.keys(d).length}});try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true})}catch(e){}})();</script>
 <h1>Pin hole outlines</h1>
@@ -58,6 +65,15 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 <div>Late Feet: keys D F J K, or tap a lane.</div>
 <canvas id="cv" width="240" height="300"></canvas>
 <button id="go">Start</button><span id="sc">0</span>
+</div>
+<div class="trainer">
+<div><b>Beat trainer</b>: a click plays at the tempo. Tap space or the pad on each click. Negative is early, positive is late.</div>
+<div>Tempo <input type="range" id="bpm" min="60" max="160" value="100"> <span id="bpmv">100</span> bpm</div>
+<button id="tgo">Start clicks</button><button id="tclr">Clear</button>
+<button id="pad">tap</button>
+<div id="strip"><b></b></div>
+<div id="avg">No taps yet</div>
+<div id="log"></div>
 </div>
 <script>
 (function(){
@@ -135,6 +151,60 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
     requestAnimationFrame(frame);
   }
   frame();
+})();
+(function(){
+  var ac=null,on=false,bpm=100,startT=0,nextN=0,timer=null,offs=[];
+  var $=function(i){return document.getElementById(i);};
+  var strip=$('strip'),log=$('log'),avg=$('avg');
+  function period(){return 60/bpm;}
+  function click(t,n){
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.frequency.value=n%4===0?1000:700;
+    g.gain.setValueAtTime(0.3,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.06);
+  }
+  function sched(){
+    while(startT+nextN*period()<ac.currentTime+0.3){click(startT+nextN*period(),nextN);nextN++;}
+  }
+  function tgo(){
+    if(on){on=false;clearInterval(timer);$('tgo').textContent='Start clicks';return;}
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.resume)ac.resume();
+    startT=ac.currentTime+0.5;nextN=0;on=true;
+    $('tgo').textContent='Stop';
+    timer=setInterval(sched,50);sched();
+  }
+  function tap(){
+    if(!on||!ac)return;
+    var rel=ac.currentTime-(ac.outputLatency||0)-startT;
+    if(rel<-0.2)return;
+    var p=period(),k=Math.round(rel/p),off=(rel-k*p)*1000;
+    offs.push(off);show(off);
+  }
+  function show(off){
+    var i=document.createElement('i');
+    var x=50+Math.max(-100,Math.min(100,off))/250*100;
+    i.style.left=x+'%';i.style.opacity=0.35+0.65*(1-0);
+    strip.appendChild(i);
+    var d=document.createElement('div');
+    var r=Math.round(off);
+    d.textContent='#'+offs.length+'  '+(Math.abs(r)<10?'on the beat':(r<0?'early ':'late ')+Math.abs(r)+' ms');
+    log.insertBefore(d,log.firstChild);
+    var s=0;offs.forEach(function(v){s+=v;});
+    var m=Math.round(s/offs.length);
+    avg.textContent='Average: '+(m<0?'early ':'late ')+Math.abs(m)+' ms over '+offs.length+' taps';
+  }
+  function clr(){
+    offs=[];log.innerHTML='';avg.textContent='No taps yet';
+    strip.querySelectorAll('i').forEach(function(e){e.remove();});
+  }
+  $('bpm').oninput=function(){
+    bpm=+this.value;$('bpmv').textContent=bpm;
+    if(on&&ac){startT=ac.currentTime+0.2;nextN=0;}
+  };
+  $('tgo').onclick=tgo;$('tclr').onclick=clr;
+  $('pad').addEventListener('pointerdown',function(e){e.preventDefault();tap();});
+  document.addEventListener('keydown',function(e){if(e.code==='Space'&&!e.repeat&&on){e.preventDefault();tap();}});
 })();
 </script>
 </body></html>
