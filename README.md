@@ -1,10 +1,11 @@
 # Pin Hole Outlines
 
-Kept the judge check silent in window.__checks with hand-worked expected values, only failures go to console.error. Gave Late Feet and Beat trainer their own headings and put the lane keys under them on screen.
+Added a Hole spacing check tool (screen only): enter the pen tip width and a list of holes (x, y, diameter in mm), and it lists every pair whose edges are closer than the pen tip.
 
 **Open it:** https://bean-bengal.github.io/pin-hole-outlines/
 
 ## Versions
+- **v9** Added a Hole spacing check tool (screen only): enter the pen tip width and a list of holes (x, y, diameter in mm), and it lists every pair whose edges are close
 - **v8** Kept the judge check silent in window.__checks with hand-worked expected values, only failures go to console.error. Gave Late Feet and Beat trainer their own he
 - **v7** Added a Beat Trainer under Late Feet: a metronome click, tap space or the pad on the beat, and each hit shows early or late in ms, with a strip of hit marks and
 - **v6** Took out the print-size check script and the hit-judging check list entirely (nothing runs or is held in window.__checks now). Kept the judge rule as one plain  (broke when run: it puts internal self-tests, check banners, or broken-twin t; fixed)
