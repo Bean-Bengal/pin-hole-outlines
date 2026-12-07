@@ -27,17 +27,23 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 .panel label{margin-right:10px;white-space:nowrap}
 .item.off{display:none}
 .lane{margin-top:10mm;font-size:14px}
-.lane h2,.trainer h2{font-size:18px;margin:0 0 4px}
+.lane h2,.trainer h2,.spacing h2{font-size:18px;margin:0 0 4px}
 .lane canvas{display:block;border:1px solid #999;max-width:100%;background:#fff;touch-action:manipulation}
 .lane button{font-size:14px;padding:6px 12px;margin:6px 6px 0 0;cursor:pointer}
 .trainer{margin-top:10mm;font-size:14px;max-width:420px}
 .trainer button{font-size:14px;padding:6px 12px;margin:6px 6px 0 0;cursor:pointer}
+.spacing{margin-top:10mm;font-size:14px;max-width:420px}
+.spacing textarea{display:block;width:100%;height:110px;font-family:monospace;font-size:14px;margin:6px 0}
+.spacing input{width:70px;font-size:14px}
+.spacing button{font-size:14px;padding:6px 12px;cursor:pointer}
+#sres{margin-top:8px;line-height:1.5}
+#sres .bad{color:#c00}
 #pad{display:block;width:100%;height:70px;margin-top:8px;font-size:18px;touch-action:manipulation}
 #strip{position:relative;height:34px;border:1px solid #999;margin-top:8px}
 #strip i{position:absolute;top:0;bottom:0;width:2px;background:#000}
 #strip b{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#c00}
 #log{margin-top:8px;max-height:180px;overflow:auto;line-height:1.5}
-@media print{.screen,.panel,.lane,.trainer{display:none}}
+@media print{.screen,.panel,.lane,.trainer,.spacing{display:none}}
 </style></head><body>
 <script data-bean-store>(function(){if(typeof location!=='undefined'&&location&&location.protocol==='about:'&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;e.preventDefault();try{location.hash=a.getAttribute('href')}catch(x){}},true)}if(typeof window==='undefined')return;try{window.localStorage.getItem('x');return}catch(e){}var d=Object.assign({},window.__BEAN_SAVED||{});function post(){try{parent.postMessage({type:'bean-store',data:d},'*')}catch(e){}}var ls={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v);post()},removeItem:function(k){delete d[k];post()},clear:function(){d={};post()},key:function(i){return Object.keys(d)[i]||null}};Object.defineProperty(ls,'length',{get:function(){return Object.keys(d).length}});try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true})}catch(e){}})();</script>
 <h1>Pin hole outlines</h1>
@@ -61,6 +67,17 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
 <path d="M16 17H20M18 15V19" stroke-width="0.1"/>
 <circle cx="32.5" cy="8" r="0.5"/>
 </svg></div><div class="l">clay bird outline<br>(2.5mm pin hole)</div></div>
+</div>
+<div class="spacing">
+<h2>Hole spacing check</h2>
+<div>Pen tip width in mm: <input type="number" id="pen" value="0.5" step="0.1" min="0.1"></div>
+<div>One hole per line: x, y, diameter (mm).</div>
+<textarea id="holes">10, 10, 5.5
+18, 10, 2.5
+30, 10, 2.1
+31.5, 10, 2.5</textarea>
+<button id="schk">Check holes</button>
+<div id="sres"></div>
 </div>
 <div class="lane">
 <h2>Late Feet</h2>
@@ -98,6 +115,30 @@ p{font-size:3.5mm;margin:0 0 6mm;max-width:150mm}
   }
   for(var i=0;i<bs.length;i++)bs[i].onclick=function(){setW(this.dataset.w,this);};
   bs[0].classList.add('on');
+})();
+(function(){
+  function gap(a,b){var d=Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y));return d-a.d/2-b.d/2;}
+  function run(){
+    var pen=parseFloat(document.getElementById('pen').value),out=document.getElementById('sres');
+    var lines=document.getElementById('holes').value.split('\n'),hs=[],bad=[];
+    out.innerHTML='';
+    function add(t,c){var d=document.createElement('div');d.textContent=t;if(c)d.className=c;out.appendChild(d);}
+    if(!(pen>0)){add('Enter a pen tip width above 0.');return;}
+    lines.forEach(function(s,i){
+      if(!s.trim())return;
+      var p=s.split(/[ ,]+/).filter(Boolean).map(Number);
+      if(p.length<3||p.some(isNaN)||p[2]<=0)bad.push(i+1);
+      else hs.push({n:i+1,x:p[0],y:p[1],d:p[2]});
+    });
+    bad.forEach(function(n){add('Line '+n+' is not x, y, diameter.','bad');});
+    var found=0;
+    for(var i=0;i<hs.length;i++)for(var j=i+1;j<hs.length;j++){
+      var g=gap(hs[i],hs[j]);
+      if(g<pen){found++;add('Lines '+hs[i].n+' and '+hs[j].n+': edges '+(g<0?'overlap by '+(-g).toFixed(2):g.toFixed(2)+'mm apart')+(g<0?'':'')+' mm, pen is '+pen+' mm.','bad');}
+    }
+    if(!found)add(hs.length+' holes checked. All edges are at least '+pen+' mm apart.');
+  }
+  document.getElementById('schk').onclick=run;
 })();
 (function(){
   function judge(dt){var a=Math.abs(dt);return a<=0.05?'perfect':a<=0.12?'good':'miss';}
