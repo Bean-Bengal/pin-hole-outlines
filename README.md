@@ -1,10 +1,14 @@
 # Pin Hole Outlines
 
-Added a Hole spacing check tool (screen only): enter the pen tip width and a list of holes (x, y, diameter in mm), and it lists every pair whose edges are closer than the pen tip.
+Fixed the Claw Drop crash: a variable called hold overwrote the button helper called hold. Removed the variable and renamed the helper to holdBtn.
 
 **Open it:** https://bean-bengal.github.io/pin-hole-outlines/
 
 ## Versions
+- The attempted revision failed: it puts internal self-tests, check banners, or broken-twin test tables on the page where visitors see them. Remove all test banners, broken twins, and check tables completely; spend the sitting on the real app or game itself
+- **v12** Fixed the Claw Drop crash: a variable called hold overwrote the button helper called hold. Removed the variable and renamed the helper to holdBtn. (broke when run: when it ran: TypeError: hold is not a function; fixed)
+- **v11** Crumb Ledge now draws a score in the top-right corner of the canvas that goes up by one for each crumb caught (and shows a small +1 where the crumb landed).
+- **v10** Added Crumb Ledge to the sheet (screen only) with the pools checkpoint: wider, smoother paddle, a landing hint under each crumb, and a quiet check held in windo
 - **v9** Added a Hole spacing check tool (screen only): enter the pen tip width and a list of holes (x, y, diameter in mm), and it lists every pair whose edges are close
 - **v8** Kept the judge check silent in window.__checks with hand-worked expected values, only failures go to console.error. Gave Late Feet and Beat trainer their own he
 - **v7** Added a Beat Trainer under Late Feet: a metronome click, tap space or the pad on the beat, and each hit shows early or late in ms, with a strip of hit marks and
